@@ -1,5 +1,5 @@
 import network
-from machine import Pin, SPI, I2C
+from machine import Pin, I2C
 import ssd1306
 import time
 
@@ -7,9 +7,9 @@ wlan = network.WLAN()
 wlan.active(True)
 seguridad = {getattr(wlan, k): k for k in dir(wlan) if k.startswith('SEC_')}
 redes=wlan.scan()
-redes_mostrar = []
-for red in sorted(redes, key=lambda red: red[3], reverse=True):
-    ssid = red[0].decode('utf-8', 'ignore') if red[0].decode('utf-8', 'ignore')!="" else "ssid escondido"
+redes_ordenadas = sorted(redes, key=lambda red: red[3], reverse=True)
+for red in redes_ordenadas:
+    ssid = red[0].decode('utf-8', 'ignore') if red[0].decode('utf-8', 'ignore')!="" else "<oculta>"
     bssid = red[1].hex(':')  
     rssi = red[3]
     channel = red[2]
@@ -33,7 +33,7 @@ display = ssd1306.SSD1306_I2C(128, 64, i2c) # 128 es el ancho y 64 es el alto
 
 try:
     while True:
-        for i, red in enumerate(sorted(redes, key=lambda red: red[3], reverse=True)):
+        for i, red in enumerate(redes_ordenadas):
             display.fill(0)
             ssid = red[0].decode('utf-8', 'ignore') or "<oculta>"
             rssi = red[3]
