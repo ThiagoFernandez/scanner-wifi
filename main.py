@@ -16,13 +16,13 @@ for red in sorted(redes, key=lambda red: red[3], reverse=True):
     security = red[4]
     seguridad_dato = seguridad.get(security, f"Desconocida ({red[4]})")
     hidden = red[5]
-    if 0<=rssi>=-50:
+    if rssi >= -50:
         rssi_dato = "Excelente: Estas al lado del AP"
-    elif rssi>=-67:
+    elif rssi >= -67:
         rssi_dato = "Buena: alcanza para video y llamadas"
-    elif rssi>=-75:
+    elif rssi >= -75:
         rssi_dato = "Aceptable: navegas, pero se puede cortar"
-    elif rssi>=-85:
+    elif rssi >= -85:
         rssi_dato = "Debil: se corta seguido"
     else:
         rssi_dato = "Casi no sirve"
@@ -33,21 +33,29 @@ display = ssd1306.SSD1306_I2C(128, 64, i2c) # 128 es el ancho y 64 es el alto
 
 try:
     while True:
-        for i, red in enumerate(redes):
+        for i, red in enumerate(sorted(redes, key=lambda red: red[3], reverse=True)):
             display.fill(0)
             ssid = red[0].decode('utf-8', 'ignore') or "<oculta>"
             rssi = red[3]
             canal = red[2]
             bssid = red[1].hex(':')
 
-            ssid2 = ssid[16:] if len(ssid) >15 else ""
+            ssid1 = ""
+            ssid2 = ""
+
+            if len(ssid) > 16:
+                ssid1 += ssid[:16]
+                ssid2 += ssid[16:]
+            else:
+                ssid1+= ssid
+                
 
             # display.text va dibujando texto en el buffer. 0, 0 son x e y. el 3 numero es el color pero como es monocromatico solo esta 0 y 1
             display.text(f"({i+1}/{len(redes)})", 0, 0, 1)
-            display.text(f"{rssi} dBm", 0, 14, 1)
-            display.text(f"{ssid}", 0, 26, 1)
-            display.text(f"RSSI: {rssi}", 0, 38, 1)
-            display.text(f"Canal: {canal}", 0, 50, 1) # Los primeros 16 chars de la MAC
+            display.text(f"{ssid1}", 0, 14, 1)
+            display.text(f"{ssid2}", 0, 26, 1)
+            display.text(f"RSSI: {rssi}dBm", 0, 38, 1)
+            display.text(f"Canal: {canal}", 0, 50, 1) 
             display.show() # aca manda el buffer entero por el bus i2c
             time.sleep(3)
 except KeyboardInterrupt:
